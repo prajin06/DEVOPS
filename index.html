@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Hotel Room Allocation System</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+      min-height: 100vh;
+    }
+    header {
+      background: linear-gradient(135deg, #1e3a5f, #2563eb);
+      padding: 24px 40px;
+      text-align: center;
+    }
+    header h1 { font-size: 2rem; font-weight: 700; color: #fff; }
+    header p  { color: #93c5fd; margin-top: 6px; }
+    .container { max-width: 900px; margin: 40px auto; padding: 0 20px; }
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .badge-available { background: #166534; color: #86efac; }
+    .badge-occupied  { background: #7f1d1d; color: #fca5a5; }
+    .badge-reserved  { background: #78350f; color: #fcd34d; }
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 16px;
+      margin-top: 24px;
+    }
+    .card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 20px 16px;
+      text-align: center;
+    }
+    .card h2 { font-size: 1.4rem; color: #60a5fa; margin-bottom: 8px; }
+    .card .actions { margin-top: 14px; display: flex; gap: 8px; justify-content: center; }
+    button {
+      padding: 6px 14px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      font-weight: 600;
+      transition: opacity 0.2s;
+    }
+    button:hover { opacity: 0.8; }
+    .btn-book    { background: #2563eb; color: #fff; }
+    .btn-release { background: #16a34a; color: #fff; }
+    #status-msg {
+      margin-top: 20px;
+      text-align: center;
+      color: #94a3b8;
+      font-size: 0.9rem;
+    }
+    footer {
+      text-align: center;
+      padding: 30px;
+      color: #475569;
+      font-size: 0.8rem;
+      margin-top: 60px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🏨 Hotel Room Allocation System</h1>
+    <p>Kongu Engineering College – Perundurai to Erode</p>
+  </header>
+
+  <div class="container">
+    <p id="status-msg">Loading rooms…</p>
+    <div class="card-grid" id="rooms"></div>
+  </div>
+
+  <footer>DevOps CI/CD Demo &nbsp;|&nbsp; Prajin06/DEVOPS</footer>
+
+  <script>
+    const API = '';
+
+    function badgeClass(status) {
+      if (status === 'Available') return 'badge-available';
+      if (status === 'Occupied')  return 'badge-occupied';
+      return 'badge-reserved';
+    }
+
+    async function fetchRooms() {
+      const res = await fetch(`${API}/api/rooms`);
+      const rooms = await res.json();
+      render(rooms);
+      document.getElementById('status-msg').textContent = `${rooms.length} rooms loaded.`;
+    }
+
+    function render(rooms) {
+      const container = document.getElementById('rooms');
+      container.innerHTML = rooms.map(r => `
+        <div class="card" id="room-${r.id}">
+          <h2>Room ${r.id}</h2>
+          <span class="badge ${badgeClass(r.status)}">${r.status}</span>
+          <div class="actions">
+            <button class="btn-book"    onclick="book(${r.id})">Book</button>
+            <button class="btn-release" onclick="release(${r.id})">Release</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function book(id) {
+      const res = await fetch(`${API}/api/book/${id}`, { method: 'POST' });
+      const room = await res.json();
+      updateCard(room);
+    }
+
+    async function release(id) {
+      const res = await fetch(`${API}/api/release/${id}`, { method: 'POST' });
+      const room = await res.json();
+      updateCard(room);
+    }
+
+    function updateCard(room) {
+      const card = document.getElementById(`room-${room.id}`);
+      if (card) {
+        card.querySelector('.badge').textContent = room.status;
+        card.querySelector('.badge').className = `badge ${badgeClass(room.status)}`;
+      }
+    }
+
+    fetchRooms();
+  </script>
+</body>
+</html>
