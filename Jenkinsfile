@@ -24,22 +24,9 @@ pipeline {
             }
         }
 
-        stage('Docker Login') {
-            steps {
-                echo 'Logging in to Docker Hub...'
-                withCredentials([string(credentialsId: 'docker-token', variable: 'DOCKER_PASS')]) {
-                    sh "echo ${DOCKER_PASS} | docker login -u ${DOCKER_HUB_USER} --password-stdin"
-                }
-            }
-        }
+        // stage('Docker Login') removed
 
-        stage('Push to Docker Hub') {
-            steps {
-                echo 'Pushing image to Docker Hub...'
-                sh "docker push ${IMAGE_TAG}"
-                sh "docker push ${IMAGE_LATEST}"
-            }
-        }
+        // stage('Push to Docker Hub') removed
 
         stage('Deploy to Kubernetes') {
             steps {
